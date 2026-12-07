@@ -6,7 +6,7 @@
 FROM node:26-slim AS panel
 WORKDIR /app
 
-# pnpm comes from Corepack, at the version client/package.json pins. Node 26 no longer includes
+# pnpm comes from Corepack, at the version client/package.json pins. Node 26 doesn't include
 # Corepack, so it is installed first.
 RUN npm install --global corepack@0.37.0 && corepack enable
 
