@@ -163,17 +163,24 @@ test("calls reach the iframe panel, with the call's contact when it differs", as
   const panel = await openDevPage(page);
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
 
+  // Pat, the contact open from the start, is a Dialpad user, so the contact carries their company's
+  // id, which reaches the server with the rest of the contact.
+  const contact = panel.getByTestId('acme-contact');
+  await expect(contact.locator('dt:text-is("companyId") + dd')).toHaveText(
+    'Acme 5100000000000001',
+  );
+
   // The button steps a call through ringing, connected and ended; the next click is a new call.
   const call = panel.getByTestId('call-card');
   const nextCallState = page.getByRole('button', { name: 'Change call state' });
   await expect(call).toContainText('No active call');
   await nextCallState.click();
   await expect(call).toContainText('Ringing');
+  await expect(call).toContainText('Entry point call 6100000000000001');
 
   // The call's contact is the one open when it started, so while they are the same person there is
   // one contact section. Changing the iframe panel's contact mid-call shows both; changing it back hides
   // the call's again.
-  const contact = panel.getByTestId('acme-contact');
   const callContact = panel.getByTestId('call-contact');
   await expect(callContact).toHaveCount(0);
   await page.getByRole('button', { name: 'Change contact' }).click();

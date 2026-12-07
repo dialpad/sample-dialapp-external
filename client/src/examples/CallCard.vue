@@ -3,6 +3,10 @@
 // time its state changes (`ringing`, `connected`, `hangup`), so this card follows a call through to
 // "Ended". `call` is null until Dialpad has sent one. A partner would use the same snapshot to
 // react to calls, for example to open a record when one rings.
+//
+// `entryPointCallId` is, for a call that reached the user through a main line, department or call
+// center, the id of the call that first came in there, for example to match the panel's call with
+// the call events Dialpad's API sends. It is null for a call made or received directly.
 import type { Call } from '@dialpad/dialapp-external-sdk';
 import { computed } from 'vue';
 
@@ -40,6 +44,9 @@ const detail = computed(() =>
     <div v-else>
       <div class="acme-call__state">{{ stateLabel }}</div>
       <div v-if="detail" class="acme-muted">{{ detail }}</div>
+      <div v-if="call.entryPointCallId" class="acme-muted">
+        Entry point call {{ call.entryPointCallId }}
+      </div>
     </div>
   </section>
 </template>
