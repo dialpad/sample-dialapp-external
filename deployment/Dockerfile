@@ -3,11 +3,12 @@
 # Sanic server (server/), which serves dist/ under /assets.
 
 # --- Stage 1: build the iframe panel -------------------------------------------------------------------
-FROM node:24-slim AS panel
+FROM node:26-slim AS panel
 WORKDIR /app
 
-# pnpm comes from Corepack, at the version client/package.json pins.
-RUN corepack enable
+# pnpm comes from Corepack, at the version client/package.json pins. Node 26 no longer includes
+# Corepack, so it is installed first.
+RUN npm install --global corepack@0.37.0 && corepack enable
 
 # Install dependencies first so this layer is cached until the manifests change.
 COPY client/package.json client/pnpm-lock.yaml client/pnpm-workspace.yaml ./

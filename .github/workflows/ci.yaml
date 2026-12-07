@@ -83,7 +83,7 @@ jobs:
 
       - name: Install
         working-directory: client
-        run: corepack enable && pnpm install --frozen-lockfile
+        run: npm install --global corepack@0.37.0 && corepack enable && pnpm install --frozen-lockfile
 
       - name: Lint (ESLint)
         id: lint
@@ -175,7 +175,7 @@ jobs:
 
       - name: Install the client
         working-directory: client
-        run: corepack enable && pnpm install --frozen-lockfile
+        run: npm install --global corepack@0.37.0 && corepack enable && pnpm install --frozen-lockfile
 
       - name: Install the browser
         working-directory: client

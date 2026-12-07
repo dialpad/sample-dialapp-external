@@ -5,11 +5,13 @@ Dialpad itself.
 
 ## Install
 
-You need Node 24, Corepack (for pnpm 12), and Python 3.14. To run the server's
+You need Node 26, Corepack (for pnpm 12), and Python 3.14. Node 26 no longer
+includes Corepack, so install it with npm. To run the server's
 checks with tox, you also need [uv](https://docs.astral.sh/uv/).
 
 ```sh
-nvm use                                  # reads .nvmrc (24)
+nvm use                                  # reads .nvmrc (26)
+npm install --global corepack
 corepack enable
 cd client && pnpm install
 
