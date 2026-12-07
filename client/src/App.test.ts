@@ -264,9 +264,10 @@ describe('Connected view', () => {
     host.sendCall(makeCall({ state: 'connected' }));
     await host.settle();
     await flushPromises();
-    expect(wrapper.get('[data-testid="call-card"]').text()).toContain(
-      'Connected',
-    );
+    const connected = wrapper.get('[data-testid="call-card"]').text();
+    expect(connected).toContain('Connected');
+    // A call Dialpad sends without an entry point call id shows no entry point line.
+    expect(connected).not.toContain('Entry point call');
 
     host.sendCall(makeCall({ state: 'hangup' }));
     await host.settle();

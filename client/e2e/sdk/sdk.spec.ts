@@ -185,6 +185,8 @@ test("calls reach the iframe panel, with the call's contact when it differs", as
   await expect(callContact).toHaveCount(0);
   await page.getByRole('button', { name: 'Change contact' }).click();
   await expect(contact).toContainText('Acme Sam Prospect');
+  // Sam isn't a Dialpad user: Dialpad sends no company id, so there is no companyId row.
+  await expect(contact.locator('dt:text-is("companyId")')).toHaveCount(0);
   await expect(callContact).toContainText('Acme Pat Customer');
   await page.getByRole('button', { name: 'Change contact' }).click();
   await page.getByRole('button', { name: 'Change contact' }).click();
