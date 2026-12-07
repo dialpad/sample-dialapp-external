@@ -41,11 +41,11 @@ the guide to see how each part works, and copy it to start your own.
 
 ## Try it
 
-You need Node 26 and Python 3.14. Node 26 no longer includes Corepack, which
+You need Node 26 and Python 3.14. Node 26 doesn't include Corepack, which
 provides pnpm, so install it first.
 
 ```sh
-npm install --global corepack
+npm install --global corepack@0.37.0
 corepack enable
 (cd client && pnpm install)
 (cd server && python3.14 -m venv .venv && .venv/bin/pip install -r requirements.txt --group dev)
