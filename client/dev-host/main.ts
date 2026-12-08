@@ -38,8 +38,8 @@ const { url } = (await response.json()) as { url: string };
 /**
  * The Dialpad contacts the "Change contact" button cycles through. The first is open from the
  * start, so the iframe panel shows a contact as soon as the user connects, like a real Dialpad.
- * The first is also a Dialpad user, so Dialpad sends their company's id (`companyId`); the others
- * aren't, so theirs is null.
+ * The first is also a Dialpad user (`type: 'user'`) at another company, so Dialpad sends that
+ * company's id (`companyId`); the others are address book contacts, so theirs is null.
  */
 const CONTACTS = [
   makeContact({
@@ -53,6 +53,7 @@ const CONTACTS = [
     phones: ['+1 555 0199'],
     primaryEmail: 'pat@example.com',
     emails: ['pat@example.com'],
+    type: 'user',
     companyId: '5100000000000001',
   }),
   makeContact({

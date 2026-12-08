@@ -163,8 +163,8 @@ test("calls reach the iframe panel, with the call's contact when it differs", as
   const panel = await openDevPage(page);
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
 
-  // Pat, the contact open from the start, is a Dialpad user, so the contact carries their company's
-  // id, which reaches the server with the rest of the contact.
+  // Pat, the contact open from the start, is a Dialpad user at another company, so the contact
+  // carries that company's id, which reaches the server with the rest of the contact.
   const contact = panel.getByTestId('acme-contact');
   await expect(contact.locator('dt:text-is("companyId") + dd')).toHaveText(
     'Acme 5100000000000001',
@@ -185,7 +185,7 @@ test("calls reach the iframe panel, with the call's contact when it differs", as
   await expect(callContact).toHaveCount(0);
   await page.getByRole('button', { name: 'Change contact' }).click();
   await expect(contact).toContainText('Acme Sam Prospect');
-  // Sam isn't a Dialpad user: Dialpad sends no company id, so there is no companyId row.
+  // Sam is an address book contact: Dialpad sends no company id, so there is no companyId row.
   await expect(contact.locator('dt:text-is("companyId")')).toHaveCount(0);
   await expect(callContact).toContainText('Acme Pat Customer');
   await page.getByRole('button', { name: 'Change contact' }).click();
