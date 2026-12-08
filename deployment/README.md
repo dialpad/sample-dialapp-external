@@ -21,7 +21,8 @@ The [`Dockerfile`](Dockerfile) builds in two stages, from the repository root as
 its context (it needs both `client/` and `server/`; its ignore file is
 [`Dockerfile.dockerignore`](Dockerfile.dockerignore)):
 
-1. **Iframe panel.** Node 26 with Corepack, which the image installs, runs `pnpm install --frozen-lockfile` and
+1. **Iframe panel.** Node 26 runs the client's `npm run bootstrap -- --frozen-lockfile`, which
+   installs Corepack and runs `pnpm install --frozen-lockfile`, and then
    `pnpm build` in `client/`, producing `dist/` (the hashed assets and Vite's
    manifest). The SDK installs from npm.
 2. **Server.** A slim Python 3.14 image installs `server/requirements.txt`

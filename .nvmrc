@@ -1,1 +1,4 @@
 26
+# Keep the version on the first line: nvm and actions/setup-node read only that.
+# When you raise it, check that the pnpm pinned in client/package.json (packageManager) and the
+# Corepack its bootstrap script installs support the new Node, and raise them if not.
