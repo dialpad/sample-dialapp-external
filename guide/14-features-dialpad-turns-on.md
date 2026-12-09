@@ -141,7 +141,13 @@ async function answerForCall(callId: string | null): Promise<void> {
   // hangup, even if this lookup fails.
   showCallContext(null);
   if (!callId) return;
-  const context = await fetchCallContext(callId);
+  let context: CallContext | null = null;
+  try {
+    context = await fetchCallContext(callId);
+  } catch (error) {
+    // The panel shows nothing, so answer false and let More Info show.
+    console.warn("The call's context didn't load", error);
+  }
   if (!isLatest()) return;
   showCallContext(context);
   const shown = context !== null;
@@ -172,8 +178,9 @@ Dialpad keeps only the latest answer, so the code drops a lookup that a later
 one replaced, both its context and its answer. Otherwise a slow lookup for an
 earlier call or hand-over could finish last, show the wrong context, and
 overwrite the right answer. Each lookup clears the panel first, so the panel is
-blank while it runs and after it fails. When Dialpad refuses an answer, the code
-sends it once more.
+blank while it runs. When the lookup fails, the panel shows nothing and answers
+`false`, so More Info shows the context instead. When Dialpad refuses an answer,
+the code sends it once more.
 
 ---
 
