@@ -47,9 +47,10 @@ if (callId) {
 
 What Dialpad does with the answer:
 
-- **With the flag**, Dialpad leaves out More Info while your panel's latest
-  answer is `true` for the call on screen. With `false`, or before the panel
-  answers, More Info shows.
+- **With the flag**, Dialpad keeps your panel's latest answer, whichever call
+  it's for, and leaves out More Info while that answer is `true` for the call on
+  screen. With `false`, an answer for another call, or before the panel answers,
+  More Info shows.
 - **Only for a call service's context.** Dialpad leaves out More Info only for
   context that a call service on the call, such as an AI agent, left when it
   handed the call over. Context from anywhere else, such as an IVR, keeps More
@@ -67,8 +68,11 @@ What Dialpad does with the answer:
   More Info always shows. Your panel can't tell whether it has the flag.
 - **Errors.** The promise rejects when Dialpad refuses the answer, for example
   with `NOT_FOUND` for an empty call ID, or doesn't answer within 5 seconds. A
-  Dialpad without this message answers `PATH_NOT_FOUND`. Log the error and go
-  on: More Info stays, and the user loses nothing.
+  Dialpad without this message answers `PATH_NOT_FOUND`. A refused answer
+  leaves Dialpad's previous answer in place. If your panel hasn't answered `true`
+  for the call, More Info shows and the user loses nothing. If it has, More Info
+  can stay hidden while your panel no longer shows the context, so log the error
+  and send the answer again.
 
 ## The use case: an agent's brief
 
@@ -123,22 +127,38 @@ declare const rightbar: Rightbar;
 // panel shows some.
 declare function showCallContext(callId: string): Promise<boolean>;
 
+let latestLookup = 0;
+
+// Shows the call's context and answers Dialpad.
+function answerForCall(callId: string | null): void {
+  const lookup = ++latestLookup;
+  if (!callId) return;
+  showCallContext(callId)
+    .then((shown) => {
+      // A later call or hand-over started its own lookup: skip this answer.
+      if (lookup !== latestLookup) return;
+      return setCallContextShown(rightbar, callId, shown);
+    })
+    .catch((error: unknown) => {
+      console.warn("Dialpad didn't take the call context answer", error);
+    });
+}
+
 rightbar.watch(
   (state) => (state.call?.state === "hangup" ? null : (state.call?.id ?? null)),
   (callId) => {
-    if (!callId) return;
-    showCallContext(callId)
-      .then((shown) => setCallContextShown(rightbar, callId, shown))
-      .catch((error: unknown) => {
-        console.warn("Dialpad didn't take the call context answer", error);
-      });
+    answerForCall(callId);
   },
 );
 ```
 
 `watch()` calls back at once and again for each call, so the panel answers on
 every start and for every call. If your panel shows new context for the same
-call, for example after a second hand-over, answer again.
+call, for example after a second hand-over, call `answerForCall()` again.
+
+Dialpad keeps only the latest answer, so the code skips the answer of a lookup
+that a later one replaced. Otherwise a slow lookup for an earlier call or
+hand-over could finish last and overwrite the right answer.
 
 ---
 
