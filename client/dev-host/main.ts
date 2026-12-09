@@ -13,7 +13,10 @@
 // panel shows it with `showRefreshButton`, and the panel menu the panel set with `setMenu`, whose
 // buttons press it or pick an item the way Dialpad's header does. Every toast the panel shows is
 // listed under the panel, since Dialpad would show them outside it, and so is the record the panel
-// linked, which Dialpad would show as "View <type>" in the panel header.
+// linked, which Dialpad would show as "View <type>" in the panel header. During a call, the More
+// Info section stands in for Dialpad's own section of the call's context: its checkbox gives the app
+// the `rightbar_replaces_call_context` flag, and with it the section follows what the panel says
+// with `setCallContextShown` (chapter 14 of the guide).
 // Playwright tests drive the same host through `window.mockHost`.
 import {
   makeCall,
@@ -128,6 +131,28 @@ let callStateIndex = -1;
  */
 let callContact = CONTACTS[0];
 
+/**
+ * The first call's id. Each new call gets the next one, as each call in Dialpad has its own id, so
+ * what the panel says about one call's context doesn't carry over to the next.
+ */
+const FIRST_CALL_ID = 6_100_000_000_000_101;
+
+/** The id of the current call, or of the next one before the first click. */
+let callId = String(FIRST_CALL_ID);
+
+/** How many calls the button has started. */
+let callCount = 0;
+
+/**
+ * What the More Info section shows during a call: the context an AI agent on the call left when it
+ * handed the call over. Dialpad lets a flagged app's panel replace only context like this, which a
+ * call service left; More Info keeps context from anywhere else, such as an IVR.
+ */
+const MORE_INFO: readonly (readonly [string, string])[] = [
+  ['Reason', 'Billing question'],
+  ['Summary', 'Asks why the last invoice is higher'],
+];
+
 /** The theme the host is showing; the toggle button flips it. */
 let mode: 'light' | 'dark' = 'light';
 
@@ -240,13 +265,51 @@ function showRefreshButton(): void {
   element.replaceChildren(button);
 }
 
+/**
+ * Redraw More Info as Dialpad would: "No call" without a ringing or connected call, and otherwise
+ * the call's context, unless the app has the flag (the checkbox) and the panel's latest answer
+ * says it shows this call's context. The mock host keeps that answer, and forgets it when the
+ * panel reloads, as Dialpad does. Without the flag the answer changes nothing, as in Dialpad.
+ */
+function showMoreInfo(): void {
+  const element = document.getElementById('more-info');
+  if (!element) {
+    return;
+  }
+  const state = CALL_STATES[callStateIndex];
+  if (state === undefined || state === 'hangup') {
+    element.textContent = 'No call';
+    return;
+  }
+  const flag = document.getElementById('replaces-call-context');
+  const flagged = flag instanceof HTMLInputElement && flag.checked;
+  const answer = host.received.callContextShown;
+  if (flagged && answer?.shown === true && answer.callId === callId) {
+    element.textContent = "Hidden: the panel shows this call's context";
+    return;
+  }
+  const list = document.createElement('dl');
+  for (const [term, detail] of MORE_INFO) {
+    const termElement = document.createElement('dt');
+    termElement.textContent = term;
+    const detailElement = document.createElement('dd');
+    detailElement.textContent = detail;
+    list.append(termElement, detailElement);
+  }
+  element.replaceChildren(list);
+}
+
 // The mock host's own listener (added by `mountMockHostPage`) runs first and records the toast,
-// the linked record, the refresh button or the menu, so by the time these run `host.received` is
-// current.
+// the linked record, the refresh button, the menu or the call context answer, so by the time these
+// run `host.received` is current.
 window.addEventListener('message', showToasts);
 window.addEventListener('message', showLinkedRecord);
 window.addEventListener('message', showRefreshButton);
 window.addEventListener('message', showPanelMenu);
+window.addEventListener('message', showMoreInfo);
+document
+  .getElementById('replaces-call-context')
+  ?.addEventListener('change', showMoreInfo);
 
 /** Run `handler` when the dev host's button with this id is clicked. */
 function onClick(id: string, handler: () => void): void {
@@ -266,14 +329,18 @@ onClick('change-call-state', () => {
   if (state) {
     if (state === 'ringing') {
       callContact = CONTACTS[contactIndex];
+      callId = String(FIRST_CALL_ID + callCount);
+      callCount += 1;
     }
     host.sendCall(
       makeCall({
         state,
+        id: callId,
         contact: callContact,
         entryPointCallId: ENTRY_POINT_CALL_ID,
       }),
     );
+    showMoreInfo();
   }
 });
 onClick('toggle-theme', () => {

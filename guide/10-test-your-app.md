@@ -57,7 +57,8 @@ test("shows the call as it connects", async () => {
   `await host.advance(7_000)` instead of using fake timers.
 - **`host.received`** records what the panel asked Dialpad to do: toasts, the
   linked record, the panel menu, screen pops, the refresh button, and authorize
-  requests.
+  requests. It also keeps the panel's latest `setCallContextShown()` answer
+  ([chapter 14](14-features-dialpad-turns-on.md)) in `callContextShown`.
 - **Pass `fetch` to `host.createRightbar()`** to answer the two Connect endpoints.
 
 ## Test in a real browser

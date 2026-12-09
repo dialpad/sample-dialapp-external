@@ -91,6 +91,22 @@ function initCount(page: Page): Promise<number> {
   });
 }
 
+/** The panel's latest `setCallContextShown` answer, as the mock host keeps it, or null. */
+function callContextShown(
+  page: Page,
+): Promise<{ callId: string; shown: boolean } | null> {
+  return page.evaluate(() => {
+    const { mockHost } = window as unknown as {
+      mockHost?: {
+        received: {
+          callContextShown: { callId: string; shown: boolean } | null;
+        };
+      };
+    };
+    return mockHost?.received.callContextShown ?? null;
+  });
+}
+
 /** The dev host's menu buttons while the user is connected, in order. */
 const CONNECTED_MENU = [
   "Rematch from Dialpad's menu",
@@ -199,6 +215,94 @@ test("calls reach the iframe panel, with the call's contact when it differs", as
   await expect(call).toContainText('Ended');
   await nextCallState.click();
   await expect(call).toContainText('Ringing');
+});
+
+/** The dev host's text in More Info while the panel's answer hides it. */
+const MORE_INFO_HIDDEN = "Hidden: the panel shows this call's context";
+
+/**
+ * Open the dev host, connect, and start a ringing call. Returns the panel, its More Info button,
+ * the dev host's More Info section and flag checkbox, and its Change call state button.
+ */
+async function startCallForMoreInfo(page: Page) {
+  const panel = await openDevPage(page);
+  await authorizeAndPoll(page, panel, await startConnect(page, panel));
+  const toggle = panel.getByTestId('more-info-toggle');
+  const moreInfo = page.locator('#more-info');
+  const flag = page.getByLabel(
+    'The app has the rightbar_replaces_call_context flag',
+  );
+  const nextCallState = page.getByRole('button', { name: 'Change call state' });
+
+  // No call, so no button, and Dialpad has no More Info to show.
+  await expect(toggle).toHaveCount(0);
+  await expect(moreInfo).toHaveText('No call');
+  // A ringing call: More Info shows the call's context, and the panel offers to hide it.
+  await nextCallState.click();
+  await expect(moreInfo).toContainText('Billing question');
+  await expect(toggle).toHaveText('Hide More info');
+  return { panel, toggle, moreInfo, flag, nextCallState };
+}
+
+test("the panel's More Info button hides Dialpad's More Info only for a flagged app", async ({
+  page,
+}) => {
+  const { toggle, moreInfo, flag } = await startCallForMoreInfo(page);
+
+  // Without the flag, Dialpad takes the panel's answer but keeps More Info.
+  await toggle.click();
+  await expect(toggle).toHaveText('Show More info');
+  expect(await callContextShown(page)).toEqual({
+    callId: '6100000000000101',
+    shown: true,
+  });
+  await expect(moreInfo).toContainText('Billing question');
+
+  // With the flag, the same answer hides it, and the panel's button shows and hides it.
+  await flag.check();
+  await expect(moreInfo).toHaveText(MORE_INFO_HIDDEN);
+  await toggle.click();
+  await expect(toggle).toHaveText('Hide More info');
+  await expect(moreInfo).toContainText('Billing question');
+  await toggle.click();
+  await expect(moreInfo).toHaveText(MORE_INFO_HIDDEN);
+
+  // Taking the flag away shows it again.
+  await flag.uncheck();
+  await expect(moreInfo).toContainText('Billing question');
+});
+
+test("Dialpad's More Info shows again on a new call and after the panel reloads", async ({
+  page,
+}) => {
+  const { panel, toggle, moreInfo, flag, nextCallState } =
+    await startCallForMoreInfo(page);
+  await flag.check();
+  await toggle.click();
+  await expect(moreInfo).toHaveText(MORE_INFO_HIDDEN);
+
+  // The answer holds while the call connects, and goes with the call when it ends.
+  await nextCallState.click();
+  await expect(panel.getByTestId('call-card')).toContainText('Connected');
+  await expect(moreInfo).toHaveText(MORE_INFO_HIDDEN);
+  await nextCallState.click();
+  await expect(toggle).toHaveCount(0);
+  await expect(moreInfo).toHaveText('No call');
+
+  // A new call has its own id, so More Info shows until the panel answers for that call.
+  await nextCallState.click();
+  await expect(toggle).toHaveText('Hide More info');
+  await expect(moreInfo).toContainText('Billing question');
+  await toggle.click();
+  await expect(moreInfo).toHaveText(MORE_INFO_HIDDEN);
+
+  // Dialpad forgets the answer when the panel reloads, and the panel starts again from Hide.
+  await panel.locator('body').evaluate(() => {
+    window.location.reload();
+  });
+  await expect(toggle).toHaveText('Hide More info');
+  await expect(moreInfo).toContainText('Billing question');
+  expect(await callContextShown(page)).toBeNull();
 });
 
 test('opened outside Dialpad, the iframe panel asks to be opened from Dialpad', async ({

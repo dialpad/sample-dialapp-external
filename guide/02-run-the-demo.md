@@ -76,6 +76,9 @@ buttons to:
   does. Once you've connected, it holds **Rematch** and **Create Task**, which
   the demo answers with a toast saying they aren't implemented, and
   **Disconnect**.
+- Give the app the `rightbar_replaces_call_context` flag, and see the **More
+  Info** section, which stands in for Dialpad's own, follow the panel's **Hide
+  More info** button during a call ([chapter 14](14-features-dialpad-turns-on.md)).
 
 The links at the top show the panel at 318 pixels, the right sidebar's default
 width, or at 250 pixels, the width of Dialpad Everywhere. Under the panel, the
@@ -83,7 +86,7 @@ dev host lists the toasts the panel asked for, which Dialpad shows outside the
 panel, and the record the panel linked, which Dialpad opens from a ↗
 button in the panel's header.
 
-<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
+<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the More Info section with its flag checkbox and no call, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
 
 ### Try Connect
 
@@ -154,6 +157,7 @@ Ask your Dialpad contact for an OAuth app for your panel, and send them:
 | Sidebar URI    | The HTTPS URL of your panel page, with no query string: Dialpad adds `?idtoken=…`. Give the exact URL your server serves the page at, including any trailing slash. Dialpad accepts the panel's messages only from that URL's origin. |
 | Two SVG icons  | One for the panel's section in the right sidebar, and one for the Integrations settings page.                                                                                                                                         |
 | Dialpad scopes | Only if your server calls Dialpad's API ([chapter 8](08-call-dialpad.md)). The API key in the idtoken gets exactly these scopes, so ask for only what your app needs.                                                                 |
+| Flags          | Only for a feature Dialpad turns on for your app ([chapter 14](14-features-dialpad-turns-on.md)). Say what your panel does with it.                                                                                                   |
 
 Dialpad needs no redirect URIs: your users connect to your service with your own
 OAuth ([chapter 6](06-connect-to-the-crm.md)), not Dialpad's.
