@@ -137,6 +137,9 @@ async function answerForCall(callId: string | null): Promise<void> {
   const lookup = ++latestLookup;
   // False once a later call or hand-over started its own lookup.
   const isLatest = (): boolean => lookup === latestLookup;
+  // Clear the earlier context, so it never shows for another call or after a
+  // hangup, even if this lookup fails.
+  showCallContext(null);
   if (!callId) return;
   const context = await fetchCallContext(callId);
   if (!isLatest()) return;
@@ -168,8 +171,9 @@ call, for example after a second hand-over, call `answerForCall()` again.
 Dialpad keeps only the latest answer, so the code drops a lookup that a later
 one replaced, both its context and its answer. Otherwise a slow lookup for an
 earlier call or hand-over could finish last, show the wrong context, and
-overwrite the right answer. When Dialpad refuses an answer, the code sends it
-once more.
+overwrite the right answer. Each lookup clears the panel first, so the panel is
+blank while it runs and after it fails. When Dialpad refuses an answer, the code
+sends it once more.
 
 ---
 
