@@ -129,7 +129,6 @@ function rejectLinks(rightbar: Rightbar): { asked: number } {
 
 describe('The CRM record', () => {
   it("asks the server for the CRM view of the contact Dialpad sends, shows every field Acme'd, omitting empty ones, and links its record", async () => {
-    const { wrapper, host, contactApi } = await setup({ connected: true });
     const sent = makeContact({
       id: '1',
       displayName: 'Pat Customer',
@@ -139,8 +138,10 @@ describe('The CRM record', () => {
       jobTitle: null,
     });
 
-    host.sendContact(sent);
-    await host.settle();
+    const { wrapper, host, contactApi } = await setup({
+      connected: true,
+      contact: sent,
+    });
     await flushPromises();
 
     expect(contactApi.requests).toEqual([
@@ -238,7 +239,7 @@ describe('The CRM record', () => {
     const { wrapper, host, contactApi } = await setup({ connected: true });
     contactApi.mode = 'hold';
 
-    host.sendContact(makeContact({ displayName: 'Pat Customer' }));
+    host.sendContact(makeContact({ id: '1', displayName: 'Pat Customer' }));
     await host.settle();
     await flushPromises();
     const loading = wrapper.get('[data-testid="acme-contact"]').text();
@@ -273,7 +274,7 @@ describe('The CRM record', () => {
       const { wrapper, host, contactApi } = await setup({ connected: true });
       contactApi.mode = mode;
 
-      host.sendContact(makeContact({ displayName: 'Pat Customer' }));
+      host.sendContact(makeContact({ id: '1', displayName: 'Pat Customer' }));
       await host.settle();
       await flushPromises();
 
@@ -293,7 +294,7 @@ describe('The CRM record', () => {
     contactApi.mode = 'error';
 
     const unhandled = await unhandledRejectionsDuring(async () => {
-      host.sendContact(makeContact({ displayName: 'Pat Customer' }));
+      host.sendContact(makeContact({ id: '1', displayName: 'Pat Customer' }));
       await host.settle();
       await flushPromises();
     });
@@ -323,7 +324,8 @@ describe('The CRM record', () => {
       await flushPromises();
     });
 
-    expect(links.asked).toBe(1);
+    // Two asks: unlinking the record of the contact open at start, then linking Pat's.
+    expect(links.asked).toBe(2);
     expect(unhandled).toBe(0);
     expect(warnings).toHaveBeenCalledWith(
       "Dialpad didn't link the record",

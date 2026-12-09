@@ -196,7 +196,7 @@ counter, the same as the `watch` and `lookup` counter in the Vue file:
 import { fetchAcmeContact } from "./contactApi";
 
 function createContactSection(rightbar) {
-  const view = { status: "idle", fields: [] };
+  const view = { status: "loading", fields: [] };
   let lookup = 0;
   let linked = false;
   let onChange = () => {};
@@ -212,9 +212,8 @@ function createContactSection(rightbar) {
         rightbar.linkRecord(null).catch(console.warn);
       }
       view.fields = [];
-      view.status = contact ? "loading" : "idle";
+      view.status = "loading";
       onChange();
-      if (!contact) return;
       try {
         const { fields, record } = await fetchAcmeContact(contact);
         if (mine !== lookup) return;

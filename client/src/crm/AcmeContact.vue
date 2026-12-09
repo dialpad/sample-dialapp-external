@@ -12,7 +12,7 @@
 // its URL in the CRM. Either way, this component then calls the SDK's `linkRecord(...)` with the
 // record, so Dialpad shows a "View <type>" header button for it and uses it for screen pops.
 //
-// `contact` is null until Dialpad sends one (the SDK's `state.contact`). Each new contact is looked
+// Dialpad always has a contact open, so there is always one to look up. Each new contact is looked
 // up again, and so is the same contact when the user presses Dialpad's refresh button. The answer
 // to an older lookup that arrives late is ignored. The record is unlinked
 // as soon as the contact changes, when the lookup fails, and when the section goes away (on
@@ -31,7 +31,7 @@ const { showToast, linkRecord, on, rightbar } = useRightbar();
 
 const props = withDefaults(
   defineProps<{
-    contact: Contact | null;
+    contact: Contact;
     /** The section's heading. */
     title?: string;
     /** The section's `data-testid`, so tests can tell the two uses apart. */
@@ -62,8 +62,8 @@ function setLinkedRecord(record: LinkedRecord | null): void {
 /** An id for the heading that is unique per instance, since two sections can be on screen. */
 const headingId = useId();
 
-/** Where the lookup stands: no contact, waiting for the server, answered, or failed. */
-const status = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+/** Where the lookup stands: waiting for the server, answered, or failed. */
+const status = ref<'loading' | 'ready' | 'failed'>('loading');
 /** The rows the server answered with for the current contact. */
 const fields = ref<AcmeField[]>([]);
 /** Counts lookups, so the answer to an older lookup is recognised as stale and dropped. */
@@ -72,16 +72,12 @@ let lookup = 0;
 let lookedUp: Contact | null = null;
 
 /** Ask the server for `contact` and show the answer, unless a newer lookup started meanwhile. */
-async function lookUp(contact: Contact | null): Promise<void> {
+async function lookUp(contact: Contact): Promise<void> {
   lookup += 1;
   lookedUp = contact;
   const mine = lookup;
   fields.value = [];
   setLinkedRecord(null);
-  if (!contact) {
-    status.value = 'idle';
-    return;
-  }
   status.value = 'loading';
   try {
     const answer = await fetchAcmeContact(contact);
@@ -117,7 +113,7 @@ watch(() => props.contact, lookUp, { immediate: true });
 // `on/contact`) emits no `refreshContact`.
 const stopRefresh = on('refreshContact', () => {
   const contact = rightbar.state.contact;
-  if (contact && contact === lookedUp && status.value !== 'loading') {
+  if (contact === lookedUp && status.value !== 'loading') {
     void lookUp(contact);
   }
 });
@@ -138,8 +134,7 @@ onBeforeUnmount(() => {
     :data-testid="testId"
   >
     <h2 :id="headingId" class="acme-heading">{{ title }}</h2>
-    <p v-if="status === 'idle'" class="acme-muted">No contact is open.</p>
-    <p v-else-if="status === 'loading'" class="acme-muted" role="status">
+    <p v-if="status === 'loading'" class="acme-muted" role="status">
       Loading the contact...
     </p>
     <p v-else-if="status === 'failed'" class="acme-muted" role="alert">
