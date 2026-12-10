@@ -41,11 +41,12 @@ the guide to see how each part works, and copy it to start your own.
 
 ## Try it
 
-You need Node 24, Corepack, and Python 3.14.
+You need Node 26 and Python 3.14. Node 26 doesn't include Corepack, which
+provides pnpm, so the client's `npm run bootstrap` installs the Corepack version
+`client/package.json` pins, enables it, and installs the client's dependencies.
 
 ```sh
-corepack enable
-(cd client && pnpm install)
+(cd client && npm run bootstrap)
 (cd server && python3.14 -m venv .venv && .venv/bin/pip install -r requirements.txt --group dev)
 
 cd server && LOCAL_MODE=1 .venv/bin/python -m acme_dialpad_rightbar   # terminal 1

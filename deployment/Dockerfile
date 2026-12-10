@@ -3,15 +3,14 @@
 # Sanic server (server/), which serves dist/ under /assets.
 
 # --- Stage 1: build the iframe panel -------------------------------------------------------------------
-FROM node:24-slim AS panel
+FROM node:26-slim AS panel
 WORKDIR /app
 
-# pnpm comes from Corepack, at the version client/package.json pins.
-RUN corepack enable
-
-# Install dependencies first so this layer is cached until the manifests change.
+# Install dependencies first so this layer is cached until the manifests change. The bootstrap
+# script installs Corepack, which Node 26 doesn't include, at the version client/package.json
+# pins; Corepack then provides the pnpm that file pins.
 COPY client/package.json client/pnpm-lock.yaml client/pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN npm run bootstrap -- --frozen-lockfile
 
 # Type-check and build; this writes dist/ with the hashed assets and Vite's manifest.
 COPY client/ .
