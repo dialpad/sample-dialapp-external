@@ -1,0 +1,23 @@
+client/e2e/sdk/sdk.spec.ts
+  s_bb291b220a8086::t_eed6fdffb7c396 166-167,188
+guide/04-build-the-panel.md
+  s_bb291b220a8086::t_eed6fdffb7c396 70-77
+client/dev-host/main.ts
+  s_bb291b220a8086::t_eed6fdffb7c396 41-42,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f2380e88e80a768f3706a003a410365418e3aa2d",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}

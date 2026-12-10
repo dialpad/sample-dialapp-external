@@ -1,0 +1,19 @@
+client/pnpm-lock.yaml
+  s_bb291b220a8086::t_eb47fbb5d284b2 189-190,323-324,2678
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e5c2a8bf845cb6e07e02718b8eba2ad0c69dde7e",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}
