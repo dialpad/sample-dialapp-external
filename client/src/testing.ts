@@ -2,6 +2,7 @@
 // server is a fetch function, and time moves with `host.advance()`. Each test file calls
 // `installPanelHarness()` once.
 import {
+  type Contact,
   type FetchLike,
   type Rightbar,
   type User,
@@ -17,6 +18,7 @@ import { afterEach, beforeEach, vi, type MockInstance } from 'vitest';
 import { accessTokenRejected } from './api';
 import App from './App.vue';
 import { bootstrap } from './bootstrap';
+import { CONTACT_PATH } from './crm/contactApi';
 
 export const AUTHORIZE_URL =
   'https://acme.example.com/oauth/fake-authorize?state=s';
@@ -85,9 +87,14 @@ export function fakeServer() {
 
 /**
  * The global `fetch` the panel's own requests (the ones made through `api()`) use, unless a test
- * passes its own: every route answers 404.
+ * passes its own. Dialpad always has a contact open, so the panel always looks one up: the contact
+ * route answers that the CRM has nothing for it. Every other route answers 404.
  */
-function noPanelRoutes(): Promise<Response> {
+function noPanelRoutes(input: RequestInfo | URL): Promise<Response> {
+  const url = input instanceof Request ? input.url : String(input);
+  if (new URL(url, 'https://acme.example.com').pathname === CONTACT_PATH) {
+    return Promise.resolve(json({ fields: [], record: null }));
+  }
   return Promise.resolve(json({ code: 'not_found', message: 'none' }, 404));
 }
 
@@ -99,11 +106,12 @@ export let warnings: MockInstance<typeof console.warn>;
 
 /**
  * Register the harness's `beforeEach` and `afterEach` in the calling test file: spy on
- * `console.warn`, then fail the test on any Vue warning, restore the mocks, and unmount the panel.
+ * `console.warn` and answer the panel's own requests with `noPanelRoutes`, then fail the test on any Vue warning, restore the mocks, and unmount the panel.
  */
 export function installPanelHarness(): void {
   beforeEach(() => {
     warnings = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', noPanelRoutes);
   });
 
   afterEach(() => {
@@ -128,13 +136,14 @@ export function installPanelHarness(): void {
  *
  * `connected` is what the page data says at load (a connected user's cookie, or not); `mode` is how
  * the fake server answers connection checks from then on; `user` is what Dialpad's `get/user`
- * answers; `panelFetch` answers the panel's own requests. Returns the host (to send contacts and
+ * answers; `contact` is the contact open when the panel starts; `panelFetch` answers the panel's own requests. Returns the host (to send contacts and
  * move the clock), the server (to change its mode and see its calls) and the mounted wrapper.
  */
 export async function setupPanel({
   connected = false,
   mode = 'not_connected',
   user,
+  contact,
   app = null,
   panelFetch = noPanelRoutes,
 }: {
@@ -142,6 +151,8 @@ export async function setupPanel({
   mode?: ReturnType<typeof fakeServer>['mode'];
   /** What Dialpad's `get/user` answers: the default user or a given one. */
   user?: User;
+  /** The contact open in Dialpad when the panel starts: the mock host's default or a given one. */
+  contact?: Contact;
   /** What the server put in the page data's `app` field, for example the demo API call's result. */
   app?: Record<string, unknown> | null;
   /** The global `fetch` for the panel's own requests. */
@@ -150,7 +161,10 @@ export async function setupPanel({
     init?: RequestInit,
   ) => Promise<Response>;
 } = {}) {
-  const host = createMockHost(user === undefined ? {} : { user });
+  const host = createMockHost({
+    ...(user === undefined ? {} : { user }),
+    ...(contact === undefined ? {} : { contact }),
+  });
   const server = fakeServer();
   vi.stubGlobal('fetch', panelFetch);
   server.mode = mode;

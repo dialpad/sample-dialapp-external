@@ -163,8 +163,8 @@ match again:
 
 ```ts
 rightbar.on("menuSelect", async (id) => {
+  if (id !== "rematch") return;
   const contact = rightbar.state.contact;
-  if (id !== "rematch" || !contact) return;
   await forgetMapping(contact); // your route: delete the saved mapping
   await rightbar.linkRecord(null);
   await lookUp(contact); // the same lookup as when the contact changes

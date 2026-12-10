@@ -123,14 +123,13 @@ it's an effect with an "ignore" flag, which is the React form of the `lookup`
 counter in `crm/AcmeContact.vue`:
 
 ```tsx
-function AcmeContact({ contact }: { contact: Contact | null }) {
+function AcmeContact({ contact }: { contact: Contact }) {
   const rightbar = useRightbar();
   const [view, setView] = useState<{
-    status: "idle" | "loading" | "ready" | "failed";
+    status: "loading" | "ready" | "failed";
     fields: AcmeField[];
-  }>({ status: "idle", fields: [] });
+  }>({ status: "loading", fields: [] });
   useEffect(() => {
-    if (!contact) return setView({ status: "idle", fields: [] });
     let stale = false; // set by the cleanup when the contact changes or the component unmounts
     let linked = false;
     setView({ status: "loading", fields: [] });

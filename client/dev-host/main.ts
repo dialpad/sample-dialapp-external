@@ -255,7 +255,10 @@ function onClick(id: string, handler: () => void): void {
 
 onClick('change-contact', () => {
   contactIndex = (contactIndex + 1) % CONTACTS.length;
-  host.sendContact(CONTACTS[contactIndex] ?? null);
+  const contact = CONTACTS[contactIndex];
+  if (contact) {
+    host.sendContact(contact);
+  }
 });
 onClick('change-call-state', () => {
   callStateIndex = (callStateIndex + 1) % CALL_STATES.length;
