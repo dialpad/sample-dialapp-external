@@ -1,0 +1,39 @@
+contract/openapi.json
+  s_bb291b220a8086::t_2f8b476c948972 5
+client/e2e/sdk/sdk.spec.ts
+  s_bb291b220a8086::t_da18687691b766 179
+  s_bb291b220a8086::t_0ffa5252c3a03f 168-172
+  s_bb291b220a8086::t_6dcd37ea43d3d2 189
+  s_bb291b220a8086::t_eed6fdffb7c396 166-167,188
+client/src/examples/CallCard.vue
+  s_bb291b220a8086::t_a6cfe5bb6ac852 6,47-49
+  s_bb291b220a8086::t_be7f8f2d217cf5 7-9
+client/package.json
+  s_bb291b220a8086::t_e82b6090394fbd 30
+client/src/App.test.ts
+  s_bb291b220a8086::t_b4e05c5de8d7a5 254,262
+  s_bb291b220a8086::t_6dcd37ea43d3d2 267-270
+client/dev-host/main.ts
+  s_bb291b220a8086::t_c24585bf9ea9c9 57,115-120,267-273
+  s_bb291b220a8086::t_eed6fdffb7c396 41-42,56
+guide/04-build-the-panel.md
+  s_bb291b220a8086::t_eed6fdffb7c396 70-77
+client/pnpm-lock.yaml
+  s_bb291b220a8086::t_eb47fbb5d284b2 189-190,323-324,2678
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fb5889ab60f9fecba5eab5baad1a7c1aef1904b5",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}

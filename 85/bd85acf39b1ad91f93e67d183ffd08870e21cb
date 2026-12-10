@@ -1,0 +1,35 @@
+guide/12-plain-javascript.md
+  s_bb291b220a8086::t_4a981dfe277e0e 199,215
+guide/07-show-the-crm-record.md
+  s_bb291b220a8086::t_4a981dfe277e0e 166
+client/src/testing.ts
+  s_bb291b220a8086::t_48d35acdaa9a1f 90-91,93-97
+  s_bb291b220a8086::t_9fb0728966009d 5,21,109,114,139,146,154-155,164-167
+client/src/crm/AcmeContact.vue
+  s_bb291b220a8086::t_9db34b1b7b4f1b 15,34,65-66,75,116,137
+client/dev-host/main.ts
+  s_bb291b220a8086::t_16e46e6fee8b69 258-261
+guide/04-build-the-panel.md
+  s_bb291b220a8086::t_4a981dfe277e0e 302
+  s_bb291b220a8086::t_692d13d9b4a244 70-77
+guide/13-react.md
+  s_bb291b220a8086::t_4a981dfe277e0e 126,129,131
+client/src/crm/CrmRecord.test.ts
+  s_bb291b220a8086::t_369627e63cf726 141-144,242,277,297,327-328
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "85bd85acf39b1ad91f93e67d183ffd08870e21cb",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}
