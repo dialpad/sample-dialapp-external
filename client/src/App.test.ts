@@ -251,6 +251,7 @@ describe('Connected view', () => {
         state: 'ringing',
         direction: 'inbound',
         externalNumber: '+15555550199',
+        entryPointCallId: '6100000000000007',
       }),
     );
     await host.settle();
@@ -258,13 +259,15 @@ describe('Connected view', () => {
     const ringing = wrapper.get('[data-testid="call-card"]').text();
     expect(ringing).toContain('Ringing');
     expect(ringing).toContain('inbound · +15555550199');
+    expect(ringing).toContain('Entry point call 6100000000000007');
 
     host.sendCall(makeCall({ state: 'connected' }));
     await host.settle();
     await flushPromises();
-    expect(wrapper.get('[data-testid="call-card"]').text()).toContain(
-      'Connected',
-    );
+    const connected = wrapper.get('[data-testid="call-card"]').text();
+    expect(connected).toContain('Connected');
+    // A call Dialpad sends without an entry point call id shows no entry point line.
+    expect(connected).not.toContain('Entry point call');
 
     host.sendCall(makeCall({ state: 'hangup' }));
     await host.settle();

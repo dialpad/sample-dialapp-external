@@ -38,6 +38,8 @@ const { url } = (await response.json()) as { url: string };
 /**
  * The Dialpad contacts the "Change contact" button cycles through. The first is open from the
  * start, so the iframe panel shows a contact as soon as the user connects, like a real Dialpad.
+ * The first is also a Dialpad user (`type: 'user'`) at another company, so Dialpad sends that
+ * company's id (`companyId`); the others are address book contacts, so theirs is null.
  */
 const CONTACTS = [
   makeContact({
@@ -51,6 +53,8 @@ const CONTACTS = [
     phones: ['+1 555 0199'],
     primaryEmail: 'pat@example.com',
     emails: ['pat@example.com'],
+    type: 'user',
+    companyId: '5100000000000001',
   }),
   makeContact({
     id: '4800000000000002',
@@ -107,6 +111,12 @@ window.mockHost = host;
  * ringing: Dialpad never reports "no call" once a call has been reported, so neither does this.
  */
 const CALL_STATES = ['ringing', 'connected', 'hangup'] as const;
+
+/**
+ * Every call the button sends came in through a main line, so it carries the id of the call that
+ * first came in there (`entryPointCallId`), as Dialpad sends it for such a call.
+ */
+const ENTRY_POINT_CALL_ID = '6100000000000001';
 
 /** Which of `CALL_STATES` the host last sent; -1 until the first click, when there is no call. */
 let callStateIndex = -1;
@@ -254,7 +264,13 @@ onClick('change-call-state', () => {
     if (state === 'ringing') {
       callContact = CONTACTS[contactIndex];
     }
-    host.sendCall(makeCall({ state, contact: callContact }));
+    host.sendCall(
+      makeCall({
+        state,
+        contact: callContact,
+        entryPointCallId: ENTRY_POINT_CALL_ID,
+      }),
+    );
   }
 });
 onClick('toggle-theme', () => {
