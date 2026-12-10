@@ -1,0 +1,29 @@
+.nvmrc
+  s_bb291b220a8086::t_8b75127b41ab55 1
+.github/workflows/ci.yaml
+  s_bb291b220a8086::t_18dfcb982718b6 86,178
+README.md
+  s_bb291b220a8086::t_fbd90356cd1f2c 44-45,48
+deployment/Dockerfile
+  s_bb291b220a8086::t_80999f461be3f8 6,9-11
+deployment/README.md
+  s_bb291b220a8086::t_aee7b0a2368baa 24
+guide/02-run-the-demo.md
+  s_bb291b220a8086::t_50828d7f869076 8-9,13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55b1ecd669db8c82b72c4f8e7649f644bb226351",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}
