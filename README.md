@@ -63,22 +63,23 @@ Read chapter 1 for the whole picture, then the chapters for the parts you build.
 A panel that doesn't show a CRM record skips chapter 7
 ([which chapters you need](guide/01-the-big-picture.md#which-chapters-you-need)).
 
-| Chapter                                                                   | What you learn                                                                          |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [1. The big picture](guide/01-the-big-picture.md)                         | The pieces, the life of a panel, key terms, the four secrets, and the contract          |
-| [2. Run the demo](guide/02-run-the-demo.md)                               | Install, upgrade the SDK, run locally with the dev host, and run in Dialpad             |
-| [3. Load the panel page](guide/03-load-the-panel-page.md)                 | Decode the idtoken, hand out an access token, and render the page and its page data     |
-| [4. Build the panel with the SDK](guide/04-build-the-panel.md)            | Start the SDK, render from its state, design for the panel's size, and use Dialpad's UI |
-| [5. Authenticate the panel's requests](guide/05-authenticate-requests.md) | The bearer access token, the panel's fetch wrapper, and your own routes                 |
-| [6. Connect the user to your service](guide/06-connect-to-the-crm.md)     | Connect through OAuth, the callback, and Disconnect                                     |
-| [7. Show the CRM record](guide/07-show-the-crm-record.md)                 | Map a Dialpad contact to a CRM record, link it in Dialpad, and the panel menu           |
-| [8. Call Dialpad's API and receive events](guide/08-call-dialpad.md)      | Use the API key, and verify Dialpad's webhook events                                    |
-| [9. Security checklist](guide/09-security-checklist.md)                   | Every defense in one place, the content security policy, and keeping logs clean         |
-| [10. Test your app](guide/10-test-your-app.md)                            | The SDK's mock Dialpad, browser tests, and the checks CI runs                           |
-| [11. Turn the demo into your app](guide/11-from-demo-to-your-app.md)      | What the demo fakes and why, and what to replace                                        |
-| [12. Build the panel in plain JavaScript](guide/12-plain-javascript.md)   | The same panel without a framework                                                      |
-| [13. Build the panel in React](guide/13-react.md)                         | The same panel in React                                                                 |
-| [Reference](guide/reference.md)                                           | The server's environment variables, this app's endpoints, and the SDK at a glance       |
+| Chapter                                                                                 | What you learn                                                                                             |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [1. The big picture](guide/01-the-big-picture.md)                                       | The pieces, the life of a panel, key terms, the four secrets, and the contract                             |
+| [2. Run the demo](guide/02-run-the-demo.md)                                             | Install, upgrade the SDK, run locally with the dev host, and run in Dialpad                                |
+| [3. Load the panel page](guide/03-load-the-panel-page.md)                               | Decode the idtoken, hand out an access token, and render the page and its page data                        |
+| [4. Build the panel with the SDK](guide/04-build-the-panel.md)                          | Start the SDK, render from its state, design for the panel's size, and use Dialpad's UI                    |
+| [5. Authenticate the panel's requests](guide/05-authenticate-requests.md)               | The bearer access token, the panel's fetch wrapper, and your own routes                                    |
+| [6. Connect the user to your service](guide/06-connect-to-the-crm.md)                   | Connect through OAuth, the callback, and Disconnect                                                        |
+| [7. Show the CRM record](guide/07-show-the-crm-record.md)                               | Map a Dialpad contact to a CRM record, link it in Dialpad, and the panel menu                              |
+| [8. Call Dialpad's API and receive events](guide/08-call-dialpad.md)                    | Use the API key, and verify Dialpad's webhook events                                                       |
+| [9. Security checklist](guide/09-security-checklist.md)                                 | Every defense in one place, the content security policy, and keeping logs clean                            |
+| [10. Test your app](guide/10-test-your-app.md)                                          | The SDK's mock Dialpad, browser tests, and the checks CI runs                                              |
+| [11. Turn the demo into your app](guide/11-from-demo-to-your-app.md)                    | What the demo fakes and why, and what to replace                                                           |
+| [12. Build the panel in plain JavaScript](guide/12-plain-javascript.md)                 | The same panel without a framework                                                                         |
+| [13. Build the panel in React](guide/13-react.md)                                       | The same panel in React                                                                                    |
+| [14. Use features Dialpad turns on for your app](guide/14-features-dialpad-turns-on.md) | The SDK's restricted entry point, and hiding Dialpad's More Info while your panel shows the call's context |
+| [Reference](guide/reference.md)                                                         | The server's environment variables, this app's endpoints, and the SDK at a glance                          |
 
 ## The repository
 

@@ -341,6 +341,92 @@ describe('Connected view', () => {
   });
 });
 
+describe("The More Info button (the restricted entry point's setCallContextShown)", () => {
+  /** The button's text, or null while the panel shows none. */
+  function toggleText(wrapper: Awaited<ReturnType<typeof setup>>['wrapper']) {
+    const button = wrapper.find('[data-testid="more-info-toggle"]');
+    return button.exists() ? button.text() : null;
+  }
+
+  /** Send a call in `state` with this id, and let the panel render it. */
+  async function sendCall(
+    host: Awaited<ReturnType<typeof setup>>['host'],
+    state: 'ringing' | 'connected' | 'hangup',
+    id = '6100000000000101',
+  ) {
+    host.sendCall(makeCall({ state, id }));
+    await host.settle();
+    await flushPromises();
+  }
+
+  it('shows only while a call rings or is connected', async () => {
+    const { wrapper, host } = await setup({ connected: true });
+    expect(toggleText(wrapper)).toBeNull();
+
+    await sendCall(host, 'ringing');
+    expect(toggleText(wrapper)).toBe('Hide More info');
+    await sendCall(host, 'connected');
+    expect(toggleText(wrapper)).toBe('Hide More info');
+    await sendCall(host, 'hangup');
+    expect(toggleText(wrapper)).toBeNull();
+  });
+
+  it("tells Dialpad the panel shows the call's context, then that it doesn't, as the label says", async () => {
+    const { wrapper, host } = await setup({ connected: true });
+    await sendCall(host, 'connected');
+
+    await wrapper.get('[data-testid="more-info-toggle"]').trigger('click');
+    await host.settle();
+    await flushPromises();
+    expect(host.received.callContextShown).toEqual({
+      callId: '6100000000000101',
+      shown: true,
+    });
+    expect(toggleText(wrapper)).toBe('Show More info');
+
+    await wrapper.get('[data-testid="more-info-toggle"]').trigger('click');
+    await host.settle();
+    await flushPromises();
+    expect(host.received.callContextShown).toEqual({
+      callId: '6100000000000101',
+      shown: false,
+    });
+    expect(toggleText(wrapper)).toBe('Hide More info');
+  });
+
+  it('starts again from Hide More info on a new call, as Dialpad keys the answer by call', async () => {
+    const { wrapper, host } = await setup({ connected: true });
+    await sendCall(host, 'connected');
+    await wrapper.get('[data-testid="more-info-toggle"]').trigger('click');
+    await host.settle();
+    await flushPromises();
+    expect(toggleText(wrapper)).toBe('Show More info');
+
+    await sendCall(host, 'hangup');
+    await sendCall(host, 'ringing', '6100000000000102');
+
+    expect(toggleText(wrapper)).toBe('Hide More info');
+  });
+
+  it('keeps the label and logs it when Dialpad never answers', async () => {
+    const { wrapper, host, rightbar } = await setup({ connected: true });
+    await sendCall(host, 'connected');
+    // A destroyed panel no longer hears Dialpad, so the request times out, as it does when Dialpad
+    // doesn't answer; Dialpad without this message answers PATH_NOT_FOUND, which also rejects.
+    rightbar.destroy();
+
+    await wrapper.get('[data-testid="more-info-toggle"]').trigger('click');
+    await host.advance(5_000);
+    await flushPromises();
+
+    expect(toggleText(wrapper)).toBe('Hide More info');
+    expect(warnings).toHaveBeenCalledWith(
+      "Dialpad didn't take the call context answer",
+      expect.any(Error),
+    );
+  });
+});
+
 describe('Requests', () => {
   it('shows "reload the panel" when the server rejects the access token', async () => {
     const response = new Response('{}', { status: 401 });

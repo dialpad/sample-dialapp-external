@@ -95,7 +95,9 @@ flowchart LR
 | Another integration, such as one that shows a call's AI transcript or summary | Chapters 1 to 6, then 8 to 11. Skip chapter 7. Chapter 8 covers call events |
 
 For a panel that isn't Vue, also read [chapter 12](12-plain-javascript.md) or
-[chapter 13](13-react.md).
+[chapter 13](13-react.md). For a feature Dialpad turns on for your app, such as
+hiding Dialpad's own call context while your panel shows it, read
+[chapter 14](14-features-dialpad-turns-on.md).
 
 ## The four secrets
 

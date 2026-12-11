@@ -168,5 +168,5 @@ change. Build with `@vitejs/plugin-react`, and point the server's `ENTRY`
 ---
 
 **Previous:** [12. Build the panel in plain JavaScript](12-plain-javascript.md) ·
-**Next:** [Reference](reference.md) ·
+**Next:** [14. Use features Dialpad turns on for your app](14-features-dialpad-turns-on.md) ·
 [Contents](../README.md#the-guide)

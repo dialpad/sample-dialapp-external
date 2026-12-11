@@ -55,6 +55,26 @@
       </p>
       <div id="panel-menu" aria-live="polite">Not set</div>
     </section>
+    <section aria-labelledby="more-info-heading">
+      <h2 id="more-info-heading">More Info</h2>
+      <p>
+        Dialpad's own section of the call's context, which Dialpad shows in its
+        right sidebar during a call. Dialpad leaves it out while the panel says,
+        with
+        <code>setCallContextShown</code>
+        , that it shows this call's context, but only for an app Dialpad has
+        flagged
+        <code>rightbar_replaces_call_context</code>
+        .
+      </p>
+      <label>
+        <input id="replaces-call-context" type="checkbox" />
+        The app has the
+        <code>rightbar_replaces_call_context</code>
+        flag
+      </label>
+      <div id="more-info" aria-live="polite">No call</div>
+    </section>
     <div id="panel"></div>
     <section aria-labelledby="toasts-heading">
       <h2 id="toasts-heading">Toasts</h2>

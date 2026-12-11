@@ -3,7 +3,7 @@
 This repository is a reference app for a partner's panel in Dialpad's right
 sidebar: a Python server and a Vue panel built on Dialpad's SDK. The
 [README](README.md) is the cover, and [`guide/`](guide/) explains everything in
-13 chapters and a reference. Read the guide rather than inferring from the code;
+14 chapters and a reference. Read the guide rather than inferring from the code;
 it says why, and what the demo fakes.
 
 Start with [1. The big picture](guide/01-the-big-picture.md), then follow the

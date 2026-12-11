@@ -7,6 +7,9 @@
 // `entryPointCallId` is, for a call that reached the user through a main line, department or call
 // center, the id of the call that first came in there, for example to match the panel's call with
 // the call events Dialpad's API sends. It is null for a call made or received directly.
+//
+// The default slot goes under a call's details, for controls about the call; the demo puts its More
+// Info button there (`demo/MoreInfoToggle.vue`).
 import type { Call } from '@dialpad/dialapp-external-sdk';
 import { computed } from 'vue';
 
@@ -47,6 +50,7 @@ const detail = computed(() =>
       <div v-if="call.entryPointCallId" class="acme-muted">
         Entry point call {{ call.entryPointCallId }}
       </div>
+      <slot />
     </div>
   </section>
 </template>
