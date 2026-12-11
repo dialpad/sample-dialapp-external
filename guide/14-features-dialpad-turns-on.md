@@ -74,21 +74,14 @@ What Dialpad does with the answer:
   can stay hidden while your panel no longer shows the context, so log the error
   and send the answer again.
 
-## The use case: an agent's brief
+## When your panel needs it
 
-Ada's AI agent answers a customer's call and, when the customer needs a person,
-hands the call over to one in Dialpad. Ada's panel in the right sidebar shows
-that person the agent's brief: why the customer called, and what the agent did.
-When the agent hands the call over, it can also leave the call's context with
-Dialpad, which shows it in More Info. The person then reads the same context
-twice, in Ada's panel and in More Info.
-
-With the `rightbar_replaces_call_context` flag, Ada's panel answers `true` once
-it shows the brief for the call, and Dialpad leaves out More Info. For a call it
-has no brief for, the panel answers `false`, and More Info shows.
-
-Any panel that shows a call's context, such as a call's AI transcript or
-summary, can do the same.
+A call service on the call, such as an AI agent, can leave the call's context
+with Dialpad when it hands the call over to the user, and Dialpad shows it in
+More Info. If your panel shows the same context, the user reads it twice. With
+the `rightbar_replaces_call_context` flag, your panel answers `true` once it
+shows the context for the call, and Dialpad leaves out More Info. For a call it
+has no context for, the panel answers `false`, and More Info shows.
 
 ## In this demo
 
