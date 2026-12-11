@@ -1,0 +1,21 @@
+client/src/App.test.ts
+  s_bb291b220a8086::t_6dcd37ea43d3d2 267-270
+client/e2e/sdk/sdk.spec.ts
+  s_bb291b220a8086::t_6dcd37ea43d3d2 188-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a09ee4b371b94dd26cb36b8028ebba67f47ea646",
+  "prompts": {},
+  "sessions": {
+    "s_bb291b220a8086": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "51a8f4fd-fac5-4476-b32d-f8944c59e3c3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Arjun Vade <avade@dialpad.com>"
+    }
+  }
+}
