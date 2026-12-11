@@ -56,9 +56,8 @@ test("shows the call as it connects", async () => {
 - **The mock host has its own clock.** A Connect test calls
   `await host.advance(7_000)` instead of using fake timers.
 - **`host.received`** records what the panel asked Dialpad to do: toasts, the
-  linked record, the panel menu, screen pops, the refresh button, and authorize
-  requests. It also keeps the panel's latest `setCallContextShown()` answer
-  ([chapter 14](14-features-dialpad-turns-on.md)) in `callContextShown`.
+  linked record, the panel menu, screen pops, the refresh button, authorize
+  requests, and the call context answer ([chapter 14](14-features-dialpad-turns-on.md)).
 - **Pass `fetch` to `host.createRightbar()`** to answer the two Connect endpoints.
 
 ## Test in a real browser
