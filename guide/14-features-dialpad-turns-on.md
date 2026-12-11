@@ -124,33 +124,46 @@ declare function fetchCallContext(callId: string): Promise<CallContext | null>;
 declare function showCallContext(context: CallContext | null): void;
 
 let latestLookup = 0;
+let latestAnswer = 0;
+
+// Answers Dialpad, and never rejects. Dialpad keeps its previous answer when it
+// refuses one, so this sends a refused answer once more, unless a newer answer
+// went out meanwhile.
+async function answer(callId: string, shown: boolean): Promise<void> {
+  const sent = ++latestAnswer;
+  try {
+    await setCallContextShown(rightbar, callId, shown);
+    return;
+  } catch (error) {
+    console.warn("Dialpad didn't take the call context answer", error);
+  }
+  if (sent !== latestAnswer) return;
+  await setCallContextShown(rightbar, callId, shown).catch((error: unknown) => {
+    console.warn("Dialpad didn't take the call context answer again", error);
+  });
+}
 
 // Shows the call's context and answers Dialpad.
 async function answerForCall(callId: string | null): Promise<void> {
   const lookup = ++latestLookup;
-  // False once a later call or hand-over started its own lookup.
-  const isLatest = (): boolean => lookup === latestLookup;
   // Clear the earlier context, so it never shows for another call or after a
   // hangup, even if this lookup fails.
   showCallContext(null);
   if (!callId) return;
+  // The panel shows nothing until the lookup ends, so let More Info show.
+  // Not awaited, so the lookup starts at once.
+  answer(callId, false);
   let context: CallContext | null = null;
   try {
     context = await fetchCallContext(callId);
   } catch (error) {
-    // The panel shows nothing, so answer false and let More Info show.
+    // The panel keeps showing nothing, and More Info keeps the context.
     console.warn("The call's context didn't load", error);
   }
-  if (!isLatest()) return;
+  // Drop this lookup once a later call or hand-over started its own.
+  if (lookup !== latestLookup) return;
   showCallContext(context);
-  const shown = context !== null;
-  try {
-    await setCallContextShown(rightbar, callId, shown);
-  } catch (error) {
-    console.warn("Dialpad didn't take the call context answer", error);
-    // Dialpad keeps its previous answer, so send this one once more.
-    if (isLatest()) await setCallContextShown(rightbar, callId, shown);
-  }
+  if (context) await answer(callId, true);
 }
 
 rightbar.watch(
@@ -167,13 +180,14 @@ rightbar.watch(
 every start and for every call. If your panel gets new context for the same
 call, for example after a second hand-over, call `answerForCall()` again.
 
-Dialpad keeps only the latest answer, so the code drops a lookup that a later
-one replaced, both its context and its answer. Otherwise a slow lookup for an
-earlier call or hand-over could finish last, show the wrong context, and
-overwrite the right answer. Each lookup clears the panel first, so the panel is
-blank while it runs. When the lookup fails, the panel shows nothing and answers
-`false`, so More Info shows the context instead. When Dialpad refuses an answer,
-the code sends it once more.
+Each lookup clears the panel and answers `false` first, so More Info shows the
+context while the panel is blank, even if the lookup is slow or fails. Once the
+lookup finds context, the panel shows it and answers `true`. Dialpad keeps only
+the latest answer, so the code drops a lookup that a later one replaced, both
+its context and its answer. Otherwise a slow lookup for an earlier call or
+hand-over could finish last, show the wrong context, and overwrite the right
+answer. When Dialpad refuses an answer, the code sends it once more, but not
+over a newer answer.
 
 ---
 
