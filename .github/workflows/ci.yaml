@@ -226,11 +226,13 @@ jobs:
         if: failure()
         run: docker logs acme-ci
 
-  # The one required check: passes only when every job above passed.
+  # The one required check: passes only when every job above passed. It only
+  # reads the other jobs' results, so it runs on the single-CPU runner (no
+  # versioned label exists for it).
   sample-dialapp-external-check:
     name: sample-dialapp-external check
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     needs:
       - server-checks
       - client-checks
