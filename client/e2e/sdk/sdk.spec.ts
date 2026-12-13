@@ -90,7 +90,7 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
   // polling (first check after 7 seconds) completes it once Authorize is pressed.
   const authWindow = await startConnect(page, panel);
   await expect(authWindow.getByRole('note')).toContainText('fake OAuth page');
-  await expect(panel.getByRole('status')).toContainText('Waiting');
+  await expect(panel.getByTestId('connect-waiting')).toContainText('Waiting');
   await authorizeAndPoll(page, panel, authWindow);
   await expect(
     page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
@@ -123,7 +123,7 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
   await changeContactTo(page, panel, 'Pat Customer');
   await expect(panel.getByTestId('disconnect-confirm')).toBeVisible();
   await expect(page).toHavePanelInits(1);
-  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await panel.getByTestId('disconnect-cancel').click();
 
   // A new iframe (the dev host reloaded) carries the cookie, so the first paint is connected.
   await page.reload();
@@ -311,15 +311,15 @@ test('Connect that is never completed times out and the panel menu stays empty',
   // Authorize is never pressed, so the OAuth round trip never finishes.
   const authWindow = await startConnect(page, panel);
   await expect(authWindow.getByRole('note')).toContainText('fake OAuth page');
-  await expect(panel.getByRole('status')).toContainText('Waiting');
+  await expect(panel.getByTestId('connect-waiting')).toContainText('Waiting');
 
   await page.clock.runFor(125_000);
 
-  await expect(panel.getByRole('alert')).toContainText(
+  await expect(panel.getByTestId('connect-error')).toContainText(
     "didn't respond in time",
   );
   await expect(panel.getByTestId('connect-button')).toHaveText('Try again');
-  await expect(panel.getByRole('status')).toHaveCount(0);
+  await expect(panel.getByTestId('connect-waiting')).toHaveCount(0);
   await expect(page.getByRole('status', { name: 'Panel menu' })).toHaveText(
     'None',
   );

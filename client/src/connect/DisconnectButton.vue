@@ -41,7 +41,12 @@ async function confirm(): Promise<void> {
   <div class="acme-disconnect">
     <template v-if="confirming">
       <span id="disconnect-prompt">Disconnect Acme?</span>
-      <DtButton importance="outlined" size="sm" @click="confirming = false">
+      <DtButton
+        importance="outlined"
+        size="sm"
+        data-testid="disconnect-cancel"
+        @click="confirming = false"
+      >
         Cancel
       </DtButton>
       <DtButton
