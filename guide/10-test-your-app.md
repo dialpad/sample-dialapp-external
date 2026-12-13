@@ -5,15 +5,15 @@ memory for unit tests, and in a real browser for end-to-end tests.
 
 ## The SDK's testing helpers
 
-| Helper                                                                                 | Entry point                             |
-| -------------------------------------------------------------------------------------- | --------------------------------------- |
-| `createMockHost()`, with `host.createRightbar()`, `advance()`, `settle()`, `received`  | `@dialpad/dialapp-external-sdk/testing` |
-| `mountMockHostPage({ src })`, for real browsers (Playwright, a dev page)               | `/testing`                              |
-| `mountDevHost({ frameUrl })`, the dev host page around `mountMockHostPage()`           | `/testing`                              |
-| `expect` with `toHavePanelInits()`, and `authorizeInPopup()`, for Playwright           | `/testing/playwright`                   |
-| `makePageData()`, `makeUser()`, `makeContact()`, `makeCall()`, `disposeAllMockHosts()` | `/testing`                              |
-| A setup file for Vitest or Jest                                                        | `/testing/setup`                        |
-| `mountWithRightbar(component, options)`, for Vue components                            | `/vue/testing`                          |
+| Helper                                                                                        | Entry point                             |
+| --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `createMockHost()`, with `host.createRightbar()`, `advance()`, `settle()`, `received`         | `@dialpad/dialapp-external-sdk/testing` |
+| `mountMockHostPage({ src })`, for real browsers (Playwright, a dev page)                      | `/testing`                              |
+| `mountDevHost({ frameUrl })`, the dev host page around `mountMockHostPage()`                  | `/testing`                              |
+| `devHost(page)`, `expect` with `toHavePanelInits()`, and `authorizeInPopup()`, for Playwright | `/testing/playwright`                   |
+| `makePageData()`, `makeUser()`, `makeContact()`, `makeCall()`, `disposeAllMockHosts()`        | `/testing`                              |
+| A setup file for Vitest or Jest                                                               | `/testing/setup`                        |
+| `mountWithRightbar(component, options)`, for Vue components                                   | `/vue/testing`                          |
 
 For Vitest, add the setup file:
 
@@ -78,20 +78,22 @@ gets the same host, with the same element ids and labels. This app's
 `client/dev-host/main.ts` calls it with
 `http://localhost:8000/dev/frame-url`.
 
-In Playwright tests, find what the dev host shows with Playwright's role
-queries, by the names of its sections:
+In Playwright tests, find what the dev host shows with `devHost(page)` from
+`/testing/playwright`. It returns a Playwright locator for each part of the host:
 
-| What the host shows | Query                                                              |
-| ------------------- | ------------------------------------------------------------------ |
-| Toasts              | `page.getByRole("list", { name: "Toasts" }).getByRole("listitem")` |
-| The panel menu      | `page.getByRole("status", { name: "Panel menu" })`                 |
-| The Refresh button  | `page.getByRole("status", { name: "Refresh button" })`             |
-| The linked record   | `page.getByRole("status", { name: "Linked record" })`              |
+| What the host shows | Locator                       |
+| ------------------- | ----------------------------- |
+| Toasts              | `devHost(page).toasts`        |
+| The panel menu      | `devHost(page).panelMenu`     |
+| The Refresh button  | `devHost(page).refreshButton` |
+| The linked record   | `devHost(page).linkedRecord`  |
 
-`/testing/playwright` adds what a role query can't read. Its `expect` is
-Playwright's own with assertions on what the mock host recorded: for example,
-`await expect(page).toHavePanelInits(1)` checks how many times the panel sent
-`init`, and retries like Playwright's own assertions. Import it in place of
+For example, `await expect(devHost(page).panelMenu).toHaveText("None")` checks
+that the panel set an empty menu.
+
+The entry's `expect` is Playwright's own with assertions on what the mock host
+recorded: for example, `await expect(page).toHavePanelInits(1)` checks how many
+times the panel sent `init`, and retries like Playwright's own assertions. Import it in place of
 Playwright's `expect`, or combine the two with Playwright's `mergeExpects()`.
 `authorizeInPopup(popup)` presses **Authorize** on the fake OAuth page and
 waits for the popup to close. Importing `/testing` or `/testing/playwright`

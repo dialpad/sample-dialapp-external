@@ -111,8 +111,8 @@ set to an IVR, More Info shows whatever the panel answers. An answer also counts
 only until the call's next call service return, so **New call service return**
 shows More Info again until the panel answers again.
 
-In a Playwright test, read the section with
-`page.getByRole("status", { name: "More Info" })`, and check the panel's latest
+In a Playwright test, read the section with `devHost(page).moreInfo`, and
+check the panel's latest
 answer with `await expect(page).toHaveCallContextShown({ callId, shown: true })`,
 using the `expect` from `@dialpad/dialapp-external-sdk/testing/playwright`
 ([chapter 10](10-test-your-app.md#test-in-a-real-browser)).

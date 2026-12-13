@@ -3,11 +3,12 @@
 //
 // The Playwright config starts the server in local mode and Vite. Every test opens the dev host
 // (a stand-in for Dialpad, drawn by the SDK) with Playwright's clock installed, so waiting for the
-// SDK's polling and timeouts costs no real time. Tests find what the host shows with Playwright's
-// role queries, by the names of the host's sections, and check what the mock host recorded
-// (`window.mockHost`) with the SDK's assertions on its `expect`.
+// SDK's polling and timeouts costs no real time. Tests find what the host shows with the SDK's
+// `devHost(page)` locators, and check what the mock host recorded (`window.mockHost`) with the
+// SDK's assertions on its `expect`.
 import {
   authorizeInPopup,
+  devHost,
   expect,
 } from '@dialpad/dialapp-external-sdk/testing/playwright';
 import { test, type FrameLocator, type Page } from '@playwright/test';
@@ -82,9 +83,7 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
 }) => {
   // First open, not connected: the panel sets an empty menu.
   const panel = await openDevPage(page);
-  await expect(page.getByRole('status', { name: 'Panel menu' })).toHaveText(
-    'None',
-  );
+  await expect(devHost(page).panelMenu).toHaveText('None');
 
   // Connect opens the fake authorize page in a popup. The dev host never replies, so the SDK's
   // polling (first check after 7 seconds) completes it once Authorize is pressed.
@@ -92,13 +91,13 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
   await expect(authWindow.getByRole('note')).toContainText('fake OAuth page');
   await expect(panel.getByTestId('connect-waiting')).toContainText('Waiting');
   await authorizeAndPoll(page, panel, authWindow);
-  await expect(
-    page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
-  ).toHaveText(['success: Connected to Acme CRM']);
+  await expect(devHost(page).toasts).toHaveText([
+    'success: Connected to Acme CRM',
+  ]);
   // Connected, the panel's menu is Rematch, Create Task and Disconnect.
-  await expect(
-    page.getByRole('status', { name: 'Panel menu' }).getByRole('button'),
-  ).toHaveText(CONNECTED_MENU);
+  await expect(devHost(page).panelMenu.getByRole('button')).toHaveText(
+    CONNECTED_MENU,
+  );
   await expect(panel.getByTestId('user-card')).toContainText('Jane Agent');
   // The server's demo call to Dialpad's API is skipped in local mode, and the card says so.
   await expect(panel.getByTestId('dialpad-api-card')).toContainText(
@@ -111,14 +110,16 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
   // `init` once, and the Disconnect confirmation left open before the changes is still open.
   const contact = panel.getByTestId('acme-contact');
   await expect(contact).toContainText('Acme Pat Customer');
-  await expect(
-    page.getByRole('status', { name: 'Linked record' }).getByRole('link'),
-  ).toHaveAttribute('href', /\/records\/4800000000000001$/);
+  await expect(devHost(page).linkedRecord.getByRole('link')).toHaveAttribute(
+    'href',
+    /\/records\/4800000000000001$/,
+  );
   await panel.getByTestId('disconnect-button').click();
   await changeContactTo(page, panel, 'Sam Prospect');
-  await expect(
-    page.getByRole('status', { name: 'Linked record' }).getByRole('link'),
-  ).toHaveAttribute('href', /\/records\/4800000000000002$/);
+  await expect(devHost(page).linkedRecord.getByRole('link')).toHaveAttribute(
+    'href',
+    /\/records\/4800000000000002$/,
+  );
   await changeContactTo(page, panel, 'Robin Partner');
   await changeContactTo(page, panel, 'Pat Customer');
   await expect(panel.getByTestId('disconnect-confirm')).toBeVisible();
@@ -130,20 +131,16 @@ test('connect by polling, reconnect on first paint, then disconnect', async ({
   await expect(panel.getByTestId('connected-view')).toBeVisible();
   await expect(panel.getByTestId('connect-gate')).toHaveCount(0);
   // The reloaded panel sets its menu again, since Dialpad forgets it on reload.
-  await expect(
-    page.getByRole('status', { name: 'Panel menu' }).getByRole('button'),
-  ).toHaveText(CONNECTED_MENU);
+  await expect(devHost(page).panelMenu.getByRole('button')).toHaveText(
+    CONNECTED_MENU,
+  );
 
   // Disconnect, with inline confirmation: the record is unlinked and the menu is empty again.
   await panel.getByTestId('disconnect-button').click();
   await panel.getByTestId('disconnect-confirm').click();
   await expect(panel.getByTestId('connect-gate')).toBeVisible();
-  await expect(page.getByRole('status', { name: 'Linked record' })).toHaveText(
-    'None',
-  );
-  await expect(page.getByRole('status', { name: 'Panel menu' })).toHaveText(
-    'None',
-  );
+  await expect(devHost(page).linkedRecord).toHaveText('None');
+  await expect(devHost(page).panelMenu).toHaveText('None');
 });
 
 test("calls reach the iframe panel, with the call's contact when it differs", async ({
@@ -202,7 +199,7 @@ async function startCallForMoreInfo(page: Page) {
   const panel = await openDevPage(page);
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
   const toggle = panel.getByTestId('more-info-toggle');
-  const moreInfo = page.getByRole('status', { name: 'More Info' });
+  const moreInfo = devHost(page).moreInfo;
   const flag = page.getByLabel(
     'The app has the rightbar_replaces_call_context flag',
   );
@@ -320,9 +317,7 @@ test('Connect that is never completed times out and the panel menu stays empty',
   );
   await expect(panel.getByTestId('connect-button')).toHaveText('Try again');
   await expect(panel.getByTestId('connect-waiting')).toHaveCount(0);
-  await expect(page.getByRole('status', { name: 'Panel menu' })).toHaveText(
-    'None',
-  );
+  await expect(devHost(page).panelMenu).toHaveText('None');
 });
 
 test("Disconnect from Dialpad's iframe panel menu shows the Connect gate", async ({
@@ -330,9 +325,9 @@ test("Disconnect from Dialpad's iframe panel menu shows the Connect gate", async
 }) => {
   const panel = await openDevPage(page);
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
-  await expect(
-    page.getByRole('status', { name: 'Panel menu' }).getByRole('button'),
-  ).toHaveText(CONNECTED_MENU);
+  await expect(devHost(page).panelMenu.getByRole('button')).toHaveText(
+    CONNECTED_MENU,
+  );
 
   const disconnectCalled = page.waitForRequest(
     (req) =>
@@ -345,12 +340,8 @@ test("Disconnect from Dialpad's iframe panel menu shows the Connect gate", async
 
   await expect(panel.getByTestId('connect-gate')).toBeVisible();
   await expect(panel.getByTestId('connected-view')).toHaveCount(0);
-  await expect(page.getByRole('status', { name: 'Panel menu' })).toHaveText(
-    'None',
-  );
-  await expect(
-    page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
-  ).toHaveText([
+  await expect(devHost(page).panelMenu).toHaveText('None');
+  await expect(devHost(page).toasts).toHaveText([
     'success: Connected to Acme CRM',
     'info: Disconnected from Acme CRM',
   ]);
@@ -361,36 +352,32 @@ test("Rematch and Create Task from Dialpad's menu say they aren't implemented", 
 }) => {
   const panel = await openDevPage(page);
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
-  await expect(
-    page.getByRole('status', { name: 'Panel menu' }).getByRole('button'),
-  ).toHaveText(CONNECTED_MENU);
+  await expect(devHost(page).panelMenu.getByRole('button')).toHaveText(
+    CONNECTED_MENU,
+  );
 
-  await page
-    .getByRole('status', { name: 'Panel menu' })
-    .getByRole('button', { name: "Rematch from Dialpad's menu" })
+  await devHost(page)
+    .panelMenu.getByRole('button', { name: "Rematch from Dialpad's menu" })
     .click();
-  await page
-    .getByRole('status', { name: 'Panel menu' })
-    .getByRole('button', { name: "Create Task from Dialpad's menu" })
+  await devHost(page)
+    .panelMenu.getByRole('button', { name: "Create Task from Dialpad's menu" })
     .click();
 
-  await expect(
-    page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
-  ).toHaveText([
+  await expect(devHost(page).toasts).toHaveText([
     'success: Connected to Acme CRM',
     "info: Rematch isn't implemented in this sample app",
     "info: Create Task isn't implemented in this sample app",
   ]);
   await expect(panel.getByTestId('connected-view')).toBeVisible();
-  await expect(
-    page.getByRole('status', { name: 'Panel menu' }).getByRole('button'),
-  ).toHaveText(CONNECTED_MENU);
+  await expect(devHost(page).panelMenu.getByRole('button')).toHaveText(
+    CONNECTED_MENU,
+  );
 });
 
 test("Refresh Contact from Dialpad's header looks the open contact up again, after a contact change too, while connected", async ({
   page,
 }) => {
-  const refreshButton = page.getByRole('status', { name: 'Refresh button' });
+  const refreshButton = devHost(page).refreshButton;
   const panel = await openDevPage(page);
   await expect(refreshButton).toHaveText('Hidden');
   await authorizeAndPoll(page, panel, await startConnect(page, panel));
@@ -413,9 +400,9 @@ test("Refresh Contact from Dialpad's header looks the open contact up again, aft
   await expect(panel.getByTestId('acme-contact')).toContainText(
     'Acme Sam Prospect',
   );
-  await expect(
-    page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
-  ).toHaveText(['success: Connected to Acme CRM']);
+  await expect(devHost(page).toasts).toHaveText([
+    'success: Connected to Acme CRM',
+  ]);
 
   await page
     .getByRole('button', { name: "Disconnect from Dialpad's menu" })
@@ -441,9 +428,7 @@ test('a failed contact lookup shows an error toast as well as the message in the
   await expect(panel.getByTestId('acme-contact')).toContainText(
     "Couldn't load the contact",
   );
-  await expect(
-    page.getByRole('list', { name: 'Toasts' }).getByRole('listitem'),
-  ).toHaveText([
+  await expect(devHost(page).toasts).toHaveText([
     'success: Connected to Acme CRM',
     "error: Couldn't load the contact from Acme CRM",
   ]);
