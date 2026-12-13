@@ -10,7 +10,7 @@ memory for unit tests, and in a real browser for end-to-end tests.
 | `createMockHost()`, with `host.createRightbar()`, `advance()`, `settle()`, `received`  | `@dialpad/dialapp-external-sdk/testing` |
 | `mountMockHostPage({ src })`, for real browsers (Playwright, a dev page)               | `/testing`                              |
 | `mountDevHost({ frameUrl })`, the dev host page around `mountMockHostPage()`           | `/testing`                              |
-| `hostToasts()`, `hostMenu()`, `authorizeInPopup()` and others, for Playwright          | `/testing/playwright`                   |
+| `expect` with `toHavePanelInits()`, and `authorizeInPopup()`, for Playwright           | `/testing/playwright`                   |
 | `makePageData()`, `makeUser()`, `makeContact()`, `makeCall()`, `disposeAllMockHosts()` | `/testing`                              |
 | A setup file for Vitest or Jest                                                        | `/testing/setup`                        |
 | `mountWithRightbar(component, options)`, for Vue components                            | `/vue/testing`                          |
@@ -78,13 +78,24 @@ gets the same host, with the same element ids and labels. This app's
 `client/dev-host/main.ts` calls it with
 `http://localhost:8000/dev/frame-url`.
 
-The helpers in `/testing/playwright` read that host in Playwright tests, so
-your specs call the helpers instead of selecting the host's elements. For
-example,
-`hostToasts(page)` returns a locator for the toasts, `hostInitCount(page)` how
-many times the panel sent `init`, and `authorizeInPopup(popup)` presses
-**Authorize** on the fake OAuth page and waits for the popup to close. Importing
-`/testing` or `/testing/playwright` declares `window.mockHost` for your specs.
+In Playwright tests, find what the dev host shows with Playwright's role
+queries, by the names of its sections:
+
+| What the host shows | Query                                                              |
+| ------------------- | ------------------------------------------------------------------ |
+| Toasts              | `page.getByRole("list", { name: "Toasts" }).getByRole("listitem")` |
+| The panel menu      | `page.getByRole("status", { name: "Panel menu" })`                 |
+| The Refresh button  | `page.getByRole("status", { name: "Refresh button" })`             |
+| The linked record   | `page.getByRole("status", { name: "Linked record" })`              |
+
+`/testing/playwright` adds what a role query can't read. Its `expect` is
+Playwright's own with assertions on what the mock host recorded: for example,
+`await expect(page).toHavePanelInits(1)` checks how many times the panel sent
+`init`, and retries like Playwright's own assertions. Import it in place of
+Playwright's `expect`, or combine the two with Playwright's `mergeExpects()`.
+`authorizeInPopup(popup)` presses **Authorize** on the fake OAuth page and
+waits for the popup to close. Importing `/testing` or `/testing/playwright`
+declares `window.mockHost` for your specs.
 
 ## This repository's tests
 
