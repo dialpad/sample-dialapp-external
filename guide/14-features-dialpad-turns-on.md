@@ -96,13 +96,14 @@ since the panel can't see its flags.
 | `client/src/demo/MoreInfoToggle.vue`                   | The button, and its call to `setCallContextShown()`                                  | Delete it, and answer from your own code once your panel shows the call's context ([below](#answer-from-your-code)) |
 | `client/src/ConnectedView.vue`                         | Puts the button in the call card                                                     | Shows your own content                                                                                              |
 | `client/src/examples/CallCard.vue`                     | The call, with a slot under its details that holds the button                        | Keep it, or delete it if your panel doesn't show the call                                                           |
-| `client/dev-host/`                                     | A More Info section, and a checkbox that gives the app the flag                      | Keep it only if you keep local mode                                                                                 |
+| `client/dev-host/`                                     | The SDK's dev host: a More Info section, and a checkbox that gives the app the flag  | Keep it only if you keep local mode                                                                                 |
 | `client/src/App.test.ts`, `client/e2e/sdk/sdk.spec.ts` | Test the button against the mock host, and in the dev host with and without the flag | Test your own answers the same way, with `host.received.callContextShown` ([chapter 10](10-test-your-app.md))       |
 
 To try it, open the [dev host](02-run-the-demo.md#run-it-locally), connect,
-press **Change call state**, and press **Hide More info** in the panel. More
-Info stays until you tick the flag's checkbox. Then the button hides and shows
-it.
+press **Change call state** twice to connect a call, and press **Hide More
+info** in the panel. Like Dialpad, the dev host shows More Info only for a
+connected call. More Info stays until you tick the flag's checkbox. Then the
+button hides and shows it.
 
 ### Answer from your code
 

@@ -63,9 +63,10 @@ cd server && LOCAL_MODE=1 .venv/bin/python -m acme_dialpad_rightbar   # http://l
 cd client && pnpm dev                                                  # http://localhost:5173
 ```
 
-Open <http://localhost:5173/dev-host/>. The dev host (`client/dev-host/`) asks the
-server for a page URL with a mock idtoken, frames the panel, and gives you
-buttons to:
+Open <http://localhost:5173/dev-host/>. The SDK's `mountDevHost()` draws the
+dev host; `client/dev-host/main.ts` only gives it the page's heading and the
+server's `/dev/frame-url`. The dev host asks the server for a page URL with a
+mock idtoken, frames the panel, and gives you buttons to:
 
 - Change the open contact (it cycles through three).
 - Change the call: ringing, connected, ended, and a new call ringing.
@@ -78,7 +79,8 @@ buttons to:
   **Disconnect**.
 - Give the app the `rightbar_replaces_call_context` flag, and see the **More
   Info** section, which stands in for Dialpad's own, follow the panel's **Hide
-  More info** button during a call ([chapter 14](14-features-dialpad-turns-on.md)).
+  More info** button during a connected call
+  ([chapter 14](14-features-dialpad-turns-on.md)).
 
 The links at the top show the panel at 318 pixels, the right sidebar's default
 width, or at 250 pixels, the width of Dialpad Everywhere. Under the panel, the
@@ -86,7 +88,7 @@ dev host lists the toasts the panel asked for, which Dialpad shows outside the
 panel, and the record the panel linked, which Dialpad opens from a ↗
 button in the panel's header.
 
-<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the More Info section with its flag checkbox and no call, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
+<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the More Info section with its flag checkbox, its call context source and New call service return controls, and no call, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
 
 ### Try Connect
 

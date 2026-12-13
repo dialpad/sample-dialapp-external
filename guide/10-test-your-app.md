@@ -9,6 +9,8 @@ memory for unit tests, and in a real browser for end-to-end tests.
 | -------------------------------------------------------------------------------------- | --------------------------------------- |
 | `createMockHost()`, with `host.createRightbar()`, `advance()`, `settle()`, `received`  | `@dialpad/dialapp-external-sdk/testing` |
 | `mountMockHostPage({ src })`, for real browsers (Playwright, a dev page)               | `/testing`                              |
+| `mountDevHost({ frameUrl })`, the dev host page around `mountMockHostPage()`           | `/testing`                              |
+| `hostToasts()`, `hostMenu()`, `authorizeInPopup()` and others, for Playwright          | `/testing/playwright`                   |
 | `makePageData()`, `makeUser()`, `makeContact()`, `makeCall()`, `disposeAllMockHosts()` | `/testing`                              |
 | A setup file for Vitest or Jest                                                        | `/testing/setup`                        |
 | `mountWithRightbar(component, options)`, for Vue components                            | `/vue/testing`                          |
@@ -65,7 +67,21 @@ test("shows the call as it connects", async () => {
 `mountMockHostPage()` frames your real page in a browser page that plays
 Dialpad. Your server renders the page data from a mock idtoken, so the helper
 takes no page data itself. This app's local mode serves such a page URL at
-`/dev/frame-url`, and the dev host uses it.
+`/dev/frame-url`.
+
+`mountDevHost({ frameUrl })` draws a whole dev host around it: it fetches the
+page URL from `frameUrl`, frames the panel, and adds the controls and what
+Dialpad shows around the panel (the panel menu, the Refresh button, toasts, the
+linked record). Every app on the SDK gets the same host, with the same element
+ids and labels. This app's `client/dev-host/main.ts` calls it with
+`http://localhost:8000/dev/frame-url`.
+
+The helpers in `/testing/playwright` read that host in Playwright tests, so
+your specs don't select its elements themselves. For example,
+`hostToasts(page)` returns a locator for the toasts, `hostInitCount(page)` how
+many times the panel sent `init`, and `authorizeInPopup(popup)` presses
+**Authorize** on the fake OAuth page and waits for the popup to close. Importing
+either entry declares `window.mockHost` for your specs.
 
 ## This repository's tests
 
