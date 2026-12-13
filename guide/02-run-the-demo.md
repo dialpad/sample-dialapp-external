@@ -88,7 +88,7 @@ dev host lists the toasts the panel asked for, which Dialpad shows outside the
 panel, and the record the panel linked, which Dialpad opens from a ↗
 button in the panel's header.
 
-<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the More Info section with its flag checkbox, its call context source and New call service return controls, and no call, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
+<img src="images/dev-host.png" width="600" alt="The dev host after Connect: the buttons to change the contact, the call, and the theme, the Refresh Contact button, the panel menu holding Rematch, Create Task, and Disconnect, the More Info section reading No call, with its flag checkbox, call context source, and New call service return controls, the connected panel at 318 pixels showing the user and the contact with its fields prefixed Acme, and the Connected to Acme CRM toast under the panel.">
 
 ### Try Connect
 
