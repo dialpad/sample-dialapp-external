@@ -10,8 +10,9 @@ copy the app (along with `playwright.config.ts`, the `test:e2e` script and the
 The tests run in Chromium against the dev host, the SDK's stand-in for Dialpad
 that `mountDevHost()` draws. They use Playwright's clock, so polling and
 timeouts cost no real time. They read the host with the SDK's Playwright helpers
-from `@dialpad/dialapp-external-sdk/testing/playwright`, which read what the
-mock host believes through `window.mockHost`.
+from `@dialpad/dialapp-external-sdk/testing/playwright`. The helpers return
+locators for what the host shows, and read what the mock host recorded through
+`window.mockHost`.
 
 | Test                        | What it checks                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -71,8 +71,9 @@ takes no page data itself. This app's local mode serves such a page URL at
 
 `mountDevHost({ frameUrl })` draws a whole dev host around
 `mountMockHostPage()`. It fetches the page URL from `frameUrl`, frames the
-panel, and adds the controls and what Dialpad shows around the panel: the panel
-menu, the Refresh button, toasts, and the linked record. Every app on the SDK
+panel, and adds the controls, the width links, and what Dialpad shows around the
+panel: the panel menu, the Refresh button, toasts, the linked record, and
+More Info during a connected call. Every app on the SDK
 gets the same host, with the same element ids and labels. This app's
 `client/dev-host/main.ts` calls it with
 `http://localhost:8000/dev/frame-url`.

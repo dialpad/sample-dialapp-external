@@ -102,8 +102,14 @@ since the panel can't see its flags.
 To try it, open the [dev host](02-run-the-demo.md#run-it-locally), connect,
 press **Change call state** twice to connect a call, and press **Hide More
 info** in the panel. Like Dialpad, the dev host shows More Info only for a
-connected call. More Info stays until you tick the flag's checkbox. Then the
-button hides and shows it.
+connected call while the call's contact is open. More Info stays until you tick
+the flag's checkbox. Then the button hides and shows it.
+
+Two more controls follow Dialpad's rules for the answer. Dialpad takes it only
+for context that a call service left, so with **The call's context came from**
+set to an IVR, More Info shows whatever the panel answers. An answer also counts
+only until the call's next call service return, so **New call service return**
+shows More Info again until the panel answers again.
 
 ### Answer from your code
 

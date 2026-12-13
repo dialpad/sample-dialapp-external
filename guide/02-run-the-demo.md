@@ -81,6 +81,8 @@ mock idtoken, frames the panel, and gives you buttons to:
   Info** section, which stands in for Dialpad's own, follow the panel's **Hide
   More info** button during a connected call
   ([chapter 14](14-features-dialpad-turns-on.md)).
+- Set where the call's context came from, a call service or an IVR, and press
+  **New call service return**, to see when Dialpad takes the panel's answer.
 
 The links at the top show the panel at 318 pixels, the right sidebar's default
 width, or at 250 pixels, the width of Dialpad Everywhere. Under the panel, the
