@@ -7,10 +7,12 @@ They are not part of the template: partners can delete this folder when they
 copy the app (along with `playwright.config.ts`, the `test:e2e` script and the
 `@playwright/test` dependency). Nothing else in the repository depends on them.
 
-The tests run in Chromium against the dev host, which stands in for Dialpad,
-with Playwright's clock so polling and timeouts cost no real time. They read
-what the mock host believes through `window.mockHost`, which `dev-host/main.ts`
-exposes.
+The tests run in Chromium against the dev host, the SDK's stand-in for Dialpad
+that `mountDevHost()` draws. They use Playwright's clock, so polling and
+timeouts cost no real time. They find what the host shows with the SDK's
+`devHost(page)` locators, and check what the mock host recorded with the
+assertions on its `expect`, both from
+`@dialpad/dialapp-external-sdk/testing/playwright`.
 
 | Test                        | What it checks                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

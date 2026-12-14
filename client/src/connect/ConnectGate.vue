@@ -38,7 +38,7 @@ const errorCopy = computed(() => {
 
 <template>
   <section class="acme-gate" data-testid="connect-gate">
-    <p v-if="connection.pending" role="status">
+    <p v-if="connection.pending" role="status" data-testid="connect-waiting">
       Waiting for you to finish connecting in the Acme window…
     </p>
     <template v-else>
@@ -48,6 +48,7 @@ const errorCopy = computed(() => {
         kind="critical"
         :show-close="false"
         role="alert"
+        data-testid="connect-error"
       >
         {{ errorCopy }}
       </DtNotice>
