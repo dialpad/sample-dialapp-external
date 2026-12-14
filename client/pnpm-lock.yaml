@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@dialpad/dialapp-external-sdk':
-        specifier: 0.6.0
-        version: 0.6.0(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
+        specifier: 0.7.0
+        version: 0.7.0(@playwright/test@1.66.0)(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))
       '@dialpad/dialtone':
         specifier: ^10.4.0
         version: 10.4.0(@types/node@24.19.1)(eslint@10.12.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)(vue@3.5.43(typescript@5.9.3))
@@ -320,13 +320,16 @@ packages:
     resolution: {integrity: sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==}
     engines: {node: '>=20.19.0'}
 
-  '@dialpad/dialapp-external-sdk@0.6.0':
-    resolution: {integrity: sha512-EgPfsVzCnbQYhcka6ETEsQR3h+Jx2t8Fv3b8jBe9plGTWkFc+6eRGQkrWRULdrTfViYARnws/MUotAHs/cFe5g==}
+  '@dialpad/dialapp-external-sdk@0.7.0':
+    resolution: {integrity: sha512-K+QX8tr9u5jCoMYAovQAW0263kk+IsRjt/NjntxtrAei4cfdgZJqSyZ+nZYpOVxTkr4eP6J/k0hcGz6r5+2TCQ==}
     engines: {node: '>=24'}
     peerDependencies:
+      '@playwright/test': ^1.66.0
       '@vue/test-utils': ^2.4.0
       vue: ^3.3.0
     peerDependenciesMeta:
+      '@playwright/test':
+        optional: true
       '@vue/test-utils':
         optional: true
       vue:
@@ -2675,8 +2678,9 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.2': {}
 
-  '@dialpad/dialapp-external-sdk@0.6.0(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
+  '@dialpad/dialapp-external-sdk@0.7.0(@playwright/test@1.66.0)(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3)))(vue@3.5.43(typescript@5.9.3))':
     optionalDependencies:
+      '@playwright/test': 1.66.0
       '@vue/test-utils': 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       vue: 3.5.43(typescript@5.9.3)
 
